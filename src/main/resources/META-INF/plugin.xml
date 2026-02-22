@@ -1,0 +1,129 @@
+<!--
+  Voyager IntelliJ Plugin
+  
+  ⚠️ EXPERIMENTAL - NOT PRODUCTION READY
+  
+  Built for a friend to explore code structure. Use at your own risk!
+-->
+<idea-plugin>
+    <id>com.github.oldnordic.voyager</id>
+    <name>Voyager - Code Graph Explorer</name>
+    <version>0.1.0</version>
+    <vendor>oldnordic</vendor>
+
+    <description><![CDATA[
+        <h2>Voyager - Visual Code Graph Explorer</h2>
+        <p>⚠️ <b>EXPERIMENTAL - NOT PRODUCTION READY</b></p>
+        <p>Explore code structure through interactive visualizations.</p>
+        <p>Built for a friend, not a commercial product.</p>
+        
+        <h3>Features:</h3>
+        <ul>
+            <li><b>Monitor Panel:</b> Real-time database statistics</li>
+            <li><b>Code Search:</b> Semantic symbol search</li>
+            <li><b>CFG Viewer:</b> Interactive control flow graphs</li>
+            <li><b>Impact Analysis:</b> See affected code</li>
+        </ul>
+        
+        <h3>Supported Languages:</h3>
+        <ul>
+            <li>Rust</li>
+            <li>C</li>
+            <li>C++</li>
+            <li>Java</li>
+        </ul>
+    ]]></description>
+
+    <change-notes><![CDATA[
+        <h3>v0.1.0 - Initial Release</h3>
+        <ul>
+            <li>Monitor panel with real-time stats</li>
+            <li>Search panel for semantic symbol search</li>
+            <li>CFG viewer with interactive visualization</li>
+            <li>CLI wrappers for magellan/llmgrep/mirage/splice</li>
+            <li>Bundled Linux and Windows binaries</li>
+        </ul>
+    ]]></change-notes>
+
+    <idea-version since-build="241"/>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.lang</depends>
+    <depends optional="true">com.intellij.modules.java</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- Tool Window -->
+        <toolWindow 
+            id="Voyager" 
+            secondary="true" 
+            anchor="right" 
+            factoryClass="com.github.oldnordic.voyager.VoyagerToolWindowFactory"
+            icon="/icons/voyager.svg"/>
+
+        <!-- Project Service -->
+        <projectService 
+            serviceImplementation="com.github.oldnordic.voyager.VoyagerService"/>
+
+        <!-- Settings -->
+        <projectConfigurable 
+            parentId="tools"
+            id="com.github.oldnordic.voyager.settings"
+            displayName="Voyager"
+            instance="com.github.oldnordic.voyager.settings.VoyagerSettingsConfigurable"/>
+
+        <!-- Startup Activity -->
+        <postStartupActivity 
+            implementation="com.github.oldnordic.voyager.VoyagerStartupActivity"/>
+    </extensions>
+
+    <actions>
+        <!-- Search Action -->
+        <action 
+            id="Voyager.Search" 
+            class="com.github.oldnordic.voyager.actions.SearchAction"
+            text="Search Code Graph"
+            description="Search for symbols in the code graph">
+            <add-to-group group-id="FindMenuGroup" anchor="after" relative-to-action="Find"/>
+            <keyboard-shortcut keymap="\$default" first-keystroke="ctrl shift F"/>
+        </action>
+
+        <!-- Show CFG Action -->
+        <action 
+            id="Voyager.ShowCfg" 
+            class="com.github.oldnordic.voyager.actions.ShowCfgAction"
+            text="Show Control Flow Graph"
+            description="Show CFG for the current function">
+            <add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="GotoDeclaration"/>
+            <keyboard-shortcut keymap="\$default" first-keystroke="ctrl shift G"/>
+        </action>
+
+        <!-- Find References Action -->
+        <action 
+            id="Voyager.FindReferences" 
+            class="com.github.oldnordic.voyager.actions.FindReferencesAction"
+            text="Find References (Voyager)"
+            description="Find symbol references using Voyager">
+            <add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="Voyager.ShowCfg"/>
+        </action>
+
+        <!-- Impact Analysis Action -->
+        <action 
+            id="Voyager.ShowImpact" 
+            class="com.github.oldnordic.voyager.actions.ShowImpactAction"
+            text="Show Impact Analysis"
+            description="Show what code is affected by changes">
+            <add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="Voyager.FindReferences"/>
+        </action>
+
+        <!-- Initialize Project Action -->
+        <action 
+            id="Voyager.Initialize" 
+            class="com.github.oldnordic.voyager.actions.InitializeAction"
+            text="Initialize Voyager"
+            description="Initialize code graph database">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+    </actions>
+
+    <resource-bundle>messages.VoyagerBundle</resource-bundle>
+</idea-plugin>
